@@ -259,7 +259,11 @@
                 CEE(l) =  highL_CL_template(l, C_E)*fac2 *sc
                 CTE(l) =  highL_CL_template(l, C_Cross)*fac2*sc
                 if (Cphil3(CP%Max_l+1) > 1e-7) then
-                    call MpiStop('You need to normalize the high-L template so it is dimensionless')
+                    ! Recoverable error instead of MpiStop: with a low Max_l (e.g. lmax=0 requested by a
+                    ! likelihood that only needs Want_CMB), strongly enhanced lensing in MG models can exceed
+                    ! this bound, and stopping would kill the whole MCMC run
+                    call AmplitudeError()
+                    return
                 end if
             end do
         end if
