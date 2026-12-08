@@ -241,6 +241,11 @@
                 State%CP%mu_p(i+1)  = MG_mu_p(exp(State%CP%log_a(i+1)), State%CP%alpha_B(i+1), &
                                               State%CP%c_sN2(i+1), State, DE)
             end do
+            ! JVR NOTE: ghost-free condition D_kin = alpha_K + 1.5*alpha_B**2 > 0 (Bellini & Sawicki 2014)
+            if (any(State%CP%alpha_K + 1.5_dl*State%CP%alpha_B**2 < 0)) then
+                call GlobalError('Unstable MG model: D_kin = alpha_K + 1.5*alpha_B**2 < 0 (ghost instability).', &
+                                 error_darkenergy)
+            end if
             ! JVR NOTE: if mu_p and c_sN2 have opposite signs, the denominator mu_p + (k/aH)^2 c_sN2
             ! of Cataneo+2024 eq. (31a) vanishes at some k, so mu has a pole and the evolution fails
             if (.not. State%CP%use_qsa .and. any(State%CP%mu_p*State%CP%c_sN2 < 0)) then
